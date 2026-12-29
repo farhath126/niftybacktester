@@ -1,0 +1,83 @@
+# Effective-dated NIFTY 50 Index Options Contract Specifications
+underlying: NIFTY
+strike_step: 50
+tick_size: 0.05
+market_open_ist: "09:15"
+market_close_ist: "15:30"
+
+# Historical NIFTY lot sizes (effective by trade date)
+lot_size_schedules:
+  - effective_from: "2015-01-01"
+    lot_size: 75
+    note: "Legacy 75-unit regime"
+  - effective_from: "2021-07-01"
+    lot_size: 50
+    note: "Revised to 50"
+  - effective_from: "2024-04-26"
+    lot_size: 25
+    note: "Revised to 25 (from May 2024 series onwards)"
+  - effective_from: "2024-11-20"
+    lot_size: 75
+    note: "SEBI Nov 2024 notional value mandate"
+  - effective_from: "2025-10-28"
+    lot_size: 65
+    note: "Periodic recalibration effective Oct 28, 2025"
+
+# Monthly expiry weekday transition (0=Monday, 1=Tuesday, 3=Thursday)
+expiry_weekday_schedules:
+  - effective_from: "2015-01-01"
+    weekday: 3
+    note: "Last Thursday of month"
+  - effective_from: "2025-09-01"
+    weekday: 1
+    note: "Last Tuesday of month (NSE shift effective Sep 1, 2025)"
+
+# Sample NSE trading holidays (extend via CSV/YAML before running full historical backtests)
+holidays:
+  - "2024-01-22"
+  - "2024-01-26"
+  - "2024-03-08"
+  - "2024-03-25"
+  - "2024-03-29"
+  - "2024-04-11"
+  - "2024-04-17"
+  - "2024-05-01"
+  - "2024-06-17"
+  - "2024-07-17"
+  - "2024-08-15"
+  - "2024-10-02"
+  - "2024-11-01"
+  - "2024-11-15"
+  - "2024-11-20"
+  - "2024-12-25"
+  - "2025-02-26"
+  - "2025-03-14"
+  - "2025-03-31"
+  - "2025-04-10"
+  - "2025-04-14"
+  - "2025-04-18"
+  - "2025-05-01"
+  - "2025-08-15"
+  - "2025-08-27"
+  - "2025-10-02"
+  - "2025-10-21"
+  - "2025-10-22"
+  - "2025-11-05"
+  - "2025-12-25"
+  - "2026-01-15"
+  - "2026-01-26"
+  - "2026-03-03"
+  - "2026-03-26"
+  - "2026-03-31"
+  - "2026-04-03"
+  - "2026-04-14"
+  - "2026-05-01"
+  - "2026-05-28"
+  - "2026-06-26"
+  - "2026-08-15"
+  - "2026-09-14"
+  - "2026-10-02"
+  - "2026-10-20"
+  - "2026-11-10"
+  - "2026-11-24"
+  - "2026-12-25"

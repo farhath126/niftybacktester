@@ -1,0 +1,63 @@
+# Effective-dated Indian NSE Equity Index Options Transaction Costs & Slippage
+# Rates are decimal fractions of premium turnover unless otherwise specified.
+# Sources: NSE/SEBI circulars & Finance Act schedules (configurable for auditability).
+
+brokerage:
+  flat_per_order_inr: 20.0           # Discount broker flat fee per executed leg order
+
+gst:
+  rate: 0.18                         # 18% GST on brokerage + exchange txn + SEBI turnover fees
+
+stamp_duty:
+  buy_rate: 0.00003                  # 0.003% on buy-side option premium
+
+sebi_turnover:
+  rate: 0.000001                     # ₹10 per crore (0.0001%) on premium turnover
+
+ipft:
+  rate: 0.000005                     # Optional NSE IPFT allowance (configurable; set 0.0 to disable)
+
+# Effective-dated STT on option sell premium & expiry ITM exercise (intrinsic value)
+stt_schedules:
+  - effective_from: "2020-01-01"
+    sell_premium_rate: 0.0005        # 0.05%
+    exercise_intrinsic_rate: 0.00125 # 0.125%
+    note: "Pre-Apr 2023 regime"
+  - effective_from: "2023-04-01"
+    sell_premium_rate: 0.000625      # 0.0625%
+    exercise_intrinsic_rate: 0.00125 # 0.125%
+    note: "Finance Act 2023"
+  - effective_from: "2024-10-01"
+    sell_premium_rate: 0.0010        # 0.10%
+    exercise_intrinsic_rate: 0.00125 # 0.125%
+    note: "Union Budget 2024 (effective Oct 1, 2024)"
+  - effective_from: "2026-04-01"
+    sell_premium_rate: 0.0015        # 0.15%
+    exercise_intrinsic_rate: 0.0015  # 0.15%
+    note: "Apr 1, 2026 revision"
+
+# Effective-dated NSE Options Exchange Transaction Charges (on premium turnover)
+exchange_charge_schedules:
+  - effective_from: "2020-01-01"
+    rate: 0.00050                    # Approximate legacy slab (~0.05%)
+    note: "Pre True-to-Label slab"
+  - effective_from: "2024-10-01"
+    rate: 0.0003503                  # ~0.03503% (check contract notes for exact broker pass-through)
+    note: "SEBI True-to-Label revision"
+  - effective_from: "2025-01-01"
+    rate: 0.0003553                  # ~0.03553%
+    note: "Current NSE options txn rate"
+
+slippage:
+  mode: tiered_pct_plus_ticks        # zero | fixed_bps | fixed_points | tiered_pct_plus_ticks
+  tick_size: 0.05
+  fixed_bps: 25.0                    # Used if mode == fixed_bps (0.25%)
+  fixed_points_per_leg: 0.5          # Used if mode == fixed_points
+  # Tiered adverse slippage per leg (percentage of premium + minimum tick buffer)
+  low_premium_threshold: 20.0
+  low_premium_pct: 0.025             # 2.5% on cheap far-OTM wings (< ₹20)
+  mid_premium_threshold: 100.0
+  mid_premium_pct: 0.010             # 1.0% on ₹20–₹100 options
+  high_premium_pct: 0.005            # 0.5% on >= ₹100 options
+  min_slippage_points: 0.25          # Minimum ₹0.25 per unit adverse slippage
+  stop_loss_multiplier: 1.5          # Extra slippage multiplier during SL exits (fast market)

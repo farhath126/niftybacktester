@@ -1,0 +1,74 @@
+# Three explicit execution scenarios for OHLC-based NIFTY options backtests.
+# DISCLAIMER: These scenarios approximate transaction friction from OHLC/EOD bars
+# and are NOT actual executable L1/L2 bid-ask backtests.
+#
+# Statutory tax & fee source documentation:
+# - STT: Finance Act schedules (0.05% pre-Apr 2023; 0.0625% Apr 2023–Sep 2024;
+#   0.10% Oct 2024–Mar 2026; 0.15% effective Apr 1, 2026 on sell premium & ITM exercise).
+# - NSE Exchange Transaction Charges: SEBI True-to-Label circular (late 2024)
+#   (~0.05% legacy slab -> ~0.03503% Oct 2024 -> ~0.03553% Jan 2025 on premium turnover).
+# - Stamp Duty: Indian Stamp Act (0.003% / ₹300 per crore on buy-side premium).
+# - SEBI Turnover Fee: ₹10 per crore (0.0001%) on premium turnover.
+# - GST: 18% on (Brokerage + Exchange Txn + SEBI + IPFT); NOT on STT or Stamp Duty.
+# - Brokerage: Flat ₹20 per executed leg order (discount broker benchmark).
+
+scenarios:
+  optimistic:
+    label: "A. Optimistic (Mid-Price Approximation + Explicit Slippage)"
+    description: "Mid-price style baseline with modest explicit slippage; still nonzero friction."
+    data_basis_warning: "OHLC-based approximation — NOT executable bid/ask quotes."
+    assumed_half_spread_pct: 0.0010         # 0.10% half-spread proxy when no quotes exist
+    assumed_half_spread_min_points: 0.05
+    slippage_min_points: 0.10
+    low_premium_threshold: 20.0
+    low_premium_pct: 0.005                  # 0.5% on < ₹20 options
+    mid_premium_threshold: 100.0
+    mid_premium_pct: 0.0025                 # 0.25% on ₹20–₹100
+    high_premium_pct: 0.0015                # 0.15% on >= ₹100
+    stop_loss_multiplier: 1.0
+    per_leg_multiplier:
+      short_ce: 1.0
+      short_pe: 1.0
+      long_ce: 1.0
+      long_pe: 1.0
+    market_impact_coeff: 0.0                # Disabled in optimistic scenario
+
+  base:
+    label: "B. Base (Conservative OHLC Assumptions)"
+    description: "Default research baseline with conservative spread proxy, per-leg wing drag, and 1.5x SL slip."
+    data_basis_warning: "OHLC-based approximation — NOT executable bid/ask quotes."
+    assumed_half_spread_pct: 0.0050         # 0.50% half-spread proxy when no quotes exist
+    assumed_half_spread_min_points: 0.15
+    slippage_min_points: 0.25
+    low_premium_threshold: 20.0
+    low_premium_pct: 0.025                  # 2.5% on cheap far-OTM wings (< ₹20)
+    mid_premium_threshold: 100.0
+    mid_premium_pct: 0.010                  # 1.0% on ₹20–₹100
+    high_premium_pct: 0.005                 # 0.5% on >= ₹100
+    stop_loss_multiplier: 1.5
+    per_leg_multiplier:
+      short_ce: 1.0
+      short_pe: 1.0
+      long_ce: 1.25                         # Wider spreads on far-OTM protective wings
+      long_pe: 1.25
+    market_impact_coeff: 0.005              # Mild sqrt(qty/volume) proxy when bar volume > 0
+
+  stress:
+    label: "C. Stress (Adverse Fills & Severe Slippage)"
+    description: "Fast-market stress test with heavy spread proxy, 2.5x SL slip, and stronger wing/impact drag."
+    data_basis_warning: "OHLC-based stress approximation — NOT executable bid/ask quotes."
+    assumed_half_spread_pct: 0.0150         # 1.50% half-spread proxy when no quotes exist
+    assumed_half_spread_min_points: 0.40
+    slippage_min_points: 0.60
+    low_premium_threshold: 20.0
+    low_premium_pct: 0.050                  # 5.0% on < ₹20 options
+    mid_premium_threshold: 100.0
+    mid_premium_pct: 0.025                  # 2.5% on ₹20–₹100
+    high_premium_pct: 0.012                 # 1.2% on >= ₹100
+    stop_loss_multiplier: 2.5
+    per_leg_multiplier:
+      short_ce: 1.0
+      short_pe: 1.0
+      long_ce: 1.50
+      long_pe: 1.50
+    market_impact_coeff: 0.020              # Stronger sqrt(qty/volume) impact proxy

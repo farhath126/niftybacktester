@@ -1,0 +1,57 @@
+# NIFTY 50 Monthly 45-DTE Defined-Risk Iron Condor (Version 1)
+# All strategy parameters live here; nothing is hardcoded in Python.
+strategy_name: nifty_monthly_ic_45dte_v1
+version: "1.0"
+
+underlying: NIFTY
+expiry_type: MONTH  # Monthly expiry only
+
+entry:
+  target_calendar_dte: 45
+  min_calendar_dte: 38
+  max_calendar_dte: 52
+  dte_fallback: nearest_trading_day  # nearest_prior | nearest_next | nearest_trading_day
+  entry_time_ist: "10:00"            # HH:MM IST bar used for signal/entry
+  allow_overlapping_positions: false
+  max_open_positions: 1
+
+legs:
+  short_ce_delta: 0.20
+  short_pe_delta: -0.20
+  long_ce_wing_points: 500
+  long_pe_wing_points: 500
+  strike_step: 50
+  min_delta_tolerance: 0.08          # Reject entry if closest strike exceeds this delta error
+  require_positive_volume: false     # Set true to reject zero-volume bars at entry
+  min_option_price: 0.5              # Reject near-zero/stale penny fills
+
+exits:
+  profit_target_credit_pct: 0.50     # Close when cost-to-close <= (1 - 0.50) * initial_net_credit
+  stop_loss_credit_multiple: 2.0     # Close when cost-to-close >= 2.0 * initial_net_credit
+  time_exit_calendar_dte: 21         # Exit on/before 21 calendar days before expiry
+  evaluation_mode: bar_close         # bar_close | worst_case_ohlc (conservative stress mode)
+  exit_check_time_ist: null          # null = check every bar; or e.g. "15:15"
+
+adjustments:
+  enabled: false
+  allow_rolling: false
+  allow_reentry: false
+
+portfolio:
+  initial_capital: 1500000.0         # ₹15,00,000
+  max_expiry_risk_pct: 0.005         # 0.5% of capital = ₹7,500 per position (STRICT v1 rule)
+  risk_basis: expiry_wing_loss       # expiry_wing_loss | stop_loss_risk (kept strictly expiry_wing_loss for v1)
+  skip_if_one_lot_exceeds_budget: true
+  use_available_equity_for_sizing: true
+  estimated_margin_pct_of_max_loss: 1.0  # Conservative margin check against defined-risk max loss
+  fixed_margin_per_lot_buffer: 25000.0   # Additional broker/SPAN buffer per iron condor lot (₹)
+
+pricing:
+  model: black76
+  risk_free_rate: 0.068              # Annualized continuously compounded fallback rate
+  dividend_yield: 0.012              # Used only if spot-based fallback is invoked
+  use_put_call_parity_forward: true
+  trading_days_per_year: 252
+  calendar_days_per_year: 365.0
+  min_iv: 0.01
+  max_iv: 3.00

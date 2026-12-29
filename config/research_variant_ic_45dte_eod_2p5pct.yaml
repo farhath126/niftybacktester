@@ -1,0 +1,58 @@
+# SEPARATE RESEARCH VARIANT — NOT the strict v1 config (strategy_ic_45dte.yaml remains untouched at 0.5%).
+# Used strictly for comparing execution models (optimistic / base / stress) on real 2024–2026 Bhavcopy EOD data
+# where 1 lot of a 500-pt-wide NIFTY IC requires ₹8,856–₹28,920 max expiry loss (vs ₹7,500 strict v1 budget).
+strategy_name: nifty_monthly_ic_45dte_eod_research_2p5pct
+version: "1.0-research"
+
+underlying: NIFTY
+expiry_type: MONTH
+
+entry:
+  target_calendar_dte: 45
+  min_calendar_dte: 38
+  max_calendar_dte: 52
+  dte_fallback: nearest_trading_day
+  entry_time_ist: "15:30"
+  allow_overlapping_positions: false
+  max_open_positions: 1
+
+legs:
+  short_ce_delta: 0.20
+  short_pe_delta: -0.20
+  long_ce_wing_points: 500
+  long_pe_wing_points: 500
+  strike_step: 50
+  min_delta_tolerance: 0.08
+  require_positive_volume: false
+  min_option_price: 0.5
+
+exits:
+  profit_target_credit_pct: 0.50
+  stop_loss_credit_multiple: 2.0
+  time_exit_calendar_dte: 21
+  evaluation_mode: bar_close
+  exit_check_time_ist: null
+
+adjustments:
+  enabled: false
+  allow_rolling: false
+  allow_reentry: false
+
+portfolio:
+  initial_capital: 1500000.0
+  max_expiry_risk_pct: 0.025         # 2.5% = ₹37,500 (research variant to allow 1-lot execution across 25/75/65 regimes)
+  risk_basis: expiry_wing_loss
+  skip_if_one_lot_exceeds_budget: true
+  use_available_equity_for_sizing: true
+  estimated_margin_pct_of_max_loss: 1.0
+  fixed_margin_per_lot_buffer: 25000.0
+
+pricing:
+  model: black76
+  risk_free_rate: 0.068
+  dividend_yield: 0.012
+  use_put_call_parity_forward: true
+  trading_days_per_year: 252
+  calendar_days_per_year: 365.0
+  min_iv: 0.01
+  max_iv: 3.00

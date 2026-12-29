@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data store & generated artifacts
+data_store/
+/data/raw/
+/data/processed/
+reports/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# OS
+.DS_Store

@@ -1,0 +1,36 @@
+# Base system & hardware settings (tuned for MacBook Air M1, 8 GB RAM)
+project_name: nifty_options_research
+timezone: Asia/Kolkata
+
+paths:
+  data_root: data_store
+  raw_dir: data_store/raw/dhan_rollingoption
+  normalized_spot_dir: data_store/normalized/spot_ohlcv
+  normalized_options_dir: data_store/normalized/options_rolling
+  reconstructed_dir: data_store/reconstructed/options_contracts
+  metadata_db: data_store/metadata.duckdb
+  reports_dir: data_store/reports
+
+duckdb:
+  memory_limit: "2GB"
+  threads: 4
+
+parquet:
+  compression: zstd
+  compression_level: 3
+
+dhan:
+  base_url: "https://api.dhan.co/v2"
+  rolling_endpoint: "/charts/rollingoption"
+  requests_per_second: 4.0
+  max_retries: 5
+  timeout_seconds: 30
+  default_interval_minutes: 1
+  # Empirically verified live on 2026-12-24: /v2/charts/rollingoption rejects (toDate - fromDate) > 1 day with DH-905.
+  max_days_per_request: 2
+  default_chunk_days: 1
+  underlying_security_id: "13"
+  underlying_segment: "NSE_FNO"
+  underlying_instrument: "OPTIDX"
+  spot_segment: "IDX_I"
+  spot_instrument: "INDEX"

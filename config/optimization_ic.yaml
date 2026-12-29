@@ -1,0 +1,41 @@
+# Systematic Parameter Research & Walk-Forward Optimization Config
+# Full cartesian grid = 4 x 4 x 4 x 4 x 4 x 4 = 4,096 experiments.
+# Never optimize on the full dataset and report the same dataset as proof of performance.
+
+strategy_version: "1.0-research"
+
+parameter_grid:
+  short_delta: [0.16, 0.20, 0.25, 0.30]
+  wing_width_points: [300, 500, 750, 1000]
+  profit_capture_pct: [0.25, 0.40, 0.50, 0.60]
+  stop_multiple: [1.5, 2.0, 2.5, 3.0]
+  time_exit_dte: [28, 21, 14, 7]
+  iv_percentile_filter: [null, 40, 60, 75]
+
+execution:
+  # Serial by default; max_workers capped at 2 for MacBook Air M1 (8 GB RAM)
+  parallel_enabled: false
+  max_workers: 2
+
+chronological_split:
+  in_sample_start: "2024-07-01"
+  in_sample_end: "2025-12-31"
+  out_of_sample_start: "2026-01-01"
+  out_of_sample_end: "2026-12-31"
+
+walk_forward:
+  mode: expanding                   # expanding | rolling
+  train_months: 12
+  test_months: 6
+  step_months: 6
+
+ranking:
+  min_trades_required: 4
+  weight_risk_adjusted: 0.40        # Sharpe/Sortino-like score
+  weight_drawdown_penalty: 0.25     # Lower max DD % -> higher score
+  weight_consistency: 0.20          # Fraction of profitable periods + win-rate stability
+  weight_trade_count: 0.15          # Penalizes tiny sample sizes
+  single_period_concentration_threshold: 0.75  # Flag if >=75% of positive PnL from 1 year/period
+
+iv_filter:
+  lookback_trading_days: 90         # Strictly trailing window (<= entry_date)
